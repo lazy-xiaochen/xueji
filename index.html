@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学记</title>
+<meta name="theme-color" content="#2b3a55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="学记">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.PNG">
+<link rel="icon" href="icon-192.PNG">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f5f4f0;--card:#fff;--text:#24262b;--muted:#868a93;--line:#e5e3dd;--accent:#2b3a55;--on:#fff;--red:#c0392b;--shadow:0 2px 10px rgba(30,30,50,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#18191c;--card:#232428;--text:#e7e6e2;--muted:#999ca4;--line:#34363b;--accent:#9fb4d8;--on:#18191c;--red:#e0705f;--shadow:0 2px 10px rgba(0,0,0,.3)}}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto}
+.brand{font-size:22px;font-weight:700;letter-spacing:3px;font-family:"Songti SC","Noto Serif CJK SC",serif}
+.hdate{color:var(--muted);font-size:13px}
+main{max-width:900px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 96px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+.tabbar button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.on{color:var(--accent);font-weight:600}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:7;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:var(--on);font-size:30px;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+h2{font-size:17px;margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sum .card{padding:12px;text-align:center}
+.sum b{display:block;font-size:20px;margin-bottom:2px}
+.sum span{font-size:12px;color:var(--muted)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.mod{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:12px;display:block;border-top:4px solid var(--c)}
+.mod .mh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ic{width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.mod .mn{font-weight:600;font-size:15px;line-height:1.2}
+.mod .ml{font-size:12px;color:var(--muted);line-height:1.7}
+.bar{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:5px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+.chip.on{border-color:var(--c,var(--accent));color:var(--c,var(--accent));font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;white-space:nowrap;font-size:14px}
+.btn.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.group{margin-bottom:12px}
+.gt{font-size:13px;color:var(--muted);margin:10px 2px 6px}
+.gt.od{color:var(--red)}
+.task{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow);border-left:4px solid var(--c)}
+.chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--c);background:none;color:#fff;font-size:14px;line-height:1;padding:0;margin-top:1px}
+.task.done .chk{background:var(--c)}
+.task.done .tt{text-decoration:line-through;color:var(--muted)}
+.tmain{flex:1;min-width:0;cursor:pointer}
+.tt{font-size:15px;line-height:1.4;word-break:break-word}
+.tm{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.tm .od{color:var(--red)}
+.pri{color:var(--red);font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px;margin-right:6px;font-weight:400;vertical-align:1px}
+.doing{color:var(--c)}
+.mtag{color:var(--c);font-weight:600}
+.log{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);border-left:4px solid var(--c);cursor:pointer}
+.lh{display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap}
+.lt{font-weight:600;font-size:15px;margin:5px 0 3px}
+.lc{font-size:13px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.rv{font-size:11px;color:#c77d1e;border:1px solid currentColor;border-radius:5px;padding:0 5px}
+.stars{color:#e0a526;letter-spacing:1px;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;line-height:1.9;font-size:14px}
+.mhead{border-radius:16px;padding:16px;color:#fff;background:var(--c);margin-bottom:12px}
+.mhead .ic{background:rgba(255,255,255,.22);width:44px;height:44px;font-size:18px}
+.mhead .nm{font-size:20px;font-weight:700}
+.mhead .gl{font-size:13px;opacity:.92;margin-top:8px;line-height:1.6;white-space:pre-wrap}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
+.mstats b{display:block;font-size:16px}.mstats span{font-size:11px;opacity:.85}
+.tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:12px;box-shadow:var(--shadow)}
+.tabs a{flex:1;text-align:center;padding:8px 0;border-radius:9px;font-size:14px;color:var(--muted)}
+.tabs a.on{background:var(--c);color:#fff;font-weight:600}
+.exam{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border-radius:8px;padding:4px 10px;font-size:13px;margin-top:8px}
+.cd{display:flex;gap:8px;overflow-x:auto;margin-bottom:4px}
+.cd a{flex:none;background:var(--card);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow);border-left:4px solid var(--c);font-size:13px}
+.cd b{font-size:20px;color:var(--c)}
+.timer{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--c);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.timer>div{flex:1}
+.tv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c)}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:10px}
+.hbars .hb{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.hb .hn{width:76px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .ht{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.hb .ht i{display:block;height:100%;background:var(--c);border-radius:7px}
+.hb .hv{width:64px;text-align:right;color:var(--muted);flex:none}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;overflow-x:auto}
+.heat i{width:100%;aspect-ratio:1;min-width:14px;border-radius:3px;background:var(--line)}
+.heat i.l1{background:#b7d3ef}.heat i.l2{background:#7aaee0}.heat i.l3{background:#3b7dd8}.heat i.l4{background:#1f4f96}
+.heat i.fut{opacity:.25}
+.legend{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--muted);margin-top:8px;justify-content:flex-end}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--line)}
+.vbars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:6px}
+.vbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--muted)}
+.vbars i{display:block;width:100%;background:var(--accent);border-radius:5px 5px 0 0;min-height:2px}
+.vbars em{font-style:normal;margin-bottom:2px}
+.vbars span{margin-top:4px}
+table.mt{width:100%;border-collapse:collapse;font-size:13px}
+.mt td,.mt th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+.mt th{color:var(--muted);font-weight:400;font-size:12px}
+.mt td:first-child,.mt th:first-child{text-align:left}
+.set .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set .item:last-child{border-bottom:0}
+.set .item>div{flex:1;min-width:0}
+.set p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--text);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dlg{padding:18px;overflow:auto;max-height:90vh}
+.dlg h3{margin:0 0 12px}
+.f{display:block;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px}
+.f textarea{min-height:70px;resize:vertical;line-height:1.6}
+.f textarea.big{min-height:160px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;margin-top:14px;align-items:center}
+.starin{display:flex;gap:2px;margin-top:4px}
+.starin button{border:0;background:none;font-size:26px;padding:0 2px;color:var(--line);line-height:1}
+.starin button.on{color:#e0a526}
+.ck{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px;color:var(--text)}
+.ck input{width:18px;height:18px;flex:none}
+.olist{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:10px}
+.colors{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.colors button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
+.colors button.on{border-color:var(--text)}
+.detail{white-space:pre-wrap;line-height:1.75;font-size:15px;word-break:break-word}
+.box{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.7;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;background:var(--bg);border-radius:6px;padding:1px 8px;margin:6px 4px 0 0;color:var(--muted)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:14px;margin-bottom:8px;font-size:15px}
+.menu button small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 140px);transform:translateX(-50%);background:rgba(30,30,30,.9);color:#fff;padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:86vw;text-align:center}
+.toast.show{opacity:1}
+.hint{background:#fff6e0;color:#8a5a00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.6}
+@media (prefers-color-scheme:dark){.hint{background:#3a3020;color:#f0c97a}}
+@media (min-width:700px){.mods{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">学记</div><div class="hdate" id="hdate"></div></div></header>
+<main id="app"></main>
+<button class="fab" data-act="fab" aria-label="添加">+</button>
+<nav class="tabbar" id="tabbar">
+<button data-act="nav" data-to="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首页</button>
+<button data-act="nav" data-to="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 15l2 2 4-4"/></svg>计划</button>
+<button data-act="nav" data-to="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg>总结</button>
+<button data-act="nav" data-to="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>统计</button>
+<button data-act="nav" data-to="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>设置</button>
+</nav>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script>
+'use strict';
+const KEY = 'xueji-data-v1';
+const DEFAULT_MODS = [
+  {id:'eng', name:'英语考级', icon:'英', color:'#3b7dd8'},
+  {id:'opt', name:'最优化方法', icon:'优', color:'#8a5cc7'},
+  {id:'ml', name:'机器学习', icon:'机', color:'#d0643a'},
+  {id:'c', name:'C语言', icon:'C', color:'#4f8a5b'},
+  {id:'py', name:'Python', icon:'Py', color:'#c79a2b'},
+  {id:'ds', name:'数据结构', icon:'数', color:'#2b9aa0'},
+  {id:'phy', name:'大学物理', icon:'物', color:'#c0485e'}
+];
+const OUTLINE = {
+  eng: ['核心词汇：每天背一组并复习前一天','听力：一套真题精听（逐句听写）','阅读：一套真题精读（长难句分析）','翻译：常考句型与话题词汇','写作：整理模板，背 2 篇范文','整套真题限时模拟','错题和生词复盘'],
+  opt: ['最优化问题建模、凸集与凸函数','无约束问题的最优性条件','线搜索（精确 / Armijo 非精确）','梯度下降法与最速下降法','牛顿法与拟牛顿法（BFGS）','共轭梯度法','约束优化的 KKT 条件','罚函数法与拉格朗日乘子法','线性规划与单纯形法'],
+  ml: ['线性回归与梯度下降','逻辑回归与分类','模型评估：交叉验证、过拟合与正则化','决策树','集成学习：随机森林、AdaBoost','支持向量机','朴素贝叶斯','聚类：K-means','降维：PCA','神经网络基础与反向传播'],
+  c: ['数据类型、运算符与表达式','分支与循环','函数与递归','数组与字符串','指针（重点）','指针与数组、函数','结构体与共用体','动态内存分配','文件操作'],
+  py: ['变量、数据类型与运算','条件与循环','函数与参数','列表 / 元组 / 字典 / 集合','字符串处理','文件读写与异常处理','面向对象：类与对象','模块与包','NumPy / Pandas 入门'],
+  ds: ['绪论：时间复杂度与空间复杂度','线性表：顺序表与链表','栈与队列','串与 KMP','数组与广义表','树与二叉树（遍历、线索化）','哈夫曼树与并查集','图：存储、遍历、最短路径、最小生成树','查找：二分、BST、平衡树、哈希','排序：插入、交换、选择、归并、基数'],
+  phy: ['质点运动学','牛顿运动定律','动量与角动量','功和能','刚体定轴转动','机械振动','机械波','气体动理论','热力学定律','静电场','稳恒磁场','电磁感应','波动光学：干涉、衍射、偏振']
+};
+const COLORS = ['#3b7dd8','#8a5cc7','#d0643a','#4f8a5b','#c79a2b','#2b9aa0','#c0485e','#5b6b8a','#d4558f','#6b8e23'];
+const WD = ['周日','周一','周二','周三','周四','周五','周六'];
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const ds = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ds(new Date());
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ds(d); };
+const diffDays = (a, b) => Math.round((parseD(a) - parseD(b)) / 864e5);
+const weekStart = s => { const d = parseD(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ds(d); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtMins = m => { m = Math.round(m || 0); if (m < 60) return m + '分钟'; const h = Math.floor(m / 60), r = m % 60; return h + '小时' + (r ? r + '分' : ''); };
+const fmtH = m => (m / 60 >= 10 ? Math.round(m / 60) : Math.round(m / 6) / 10) + '小时';
+const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const md = s => { const d = parseD(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日'; };
+function dateLabel(s) {
+  const n = diffDays(s, today());
+  if (n === 0) return '今天';
+  if (n === 1) return '明天';
+  if (n === -1) return '昨天';
+  const d = parseD(s);
+  const y = d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '年' : '';
+  return y + md(s) + ' ' + WD[d.getDay()];
+}
+
+// ---------- 数据 ----------
+function defaults() {
+  return {v:1, modules: DEFAULT_MODS.map(m => ({...m, goal:'', examName:'', examDate:'', hidden:false, custom:false})), tasks:[], logs:[], timer:null, settings:{weekGoal:600, lastBackup:''}};
+}
+function migrate(d) {
+  if (!d || !Array.isArray(d.modules)) return defaults();
+  d.v = 1;
+  d.tasks = Array.isArray(d.tasks) ? d.tasks : [];
+  d.logs = Array.isArray(d.logs) ? d.logs : [];
+  d.settings = Object.assign({weekGoal:600, lastBackup:''}, d.settings || {});
+  if (d.timer && !d.timer.start) d.timer = null;
+  d.modules.forEach(m => { m.goal = m.goal || ''; m.examName = m.examName || ''; m.examDate = m.examDate || ''; m.hidden = !!m.hidden; m.color = m.color || '#5b6b8a'; m.icon = m.icon || (m.name || '?').slice(0, 1); });
+  return d;
+}
+let S;
+try { S = migrate(JSON.parse(localStorage.getItem(KEY))); } catch (e) { S = defaults(); }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('保存失败：浏览器存储空间不足'); }
+}
+const mod = id => S.modules.find(m => m.id === id);
+const visMods = () => S.modules.filter(m => !m.hidden);
+const sumMins = arr => arr.reduce((a, l) => a + (Number(l.mins) || 0), 0);
+function minsByDate(mid) {
+  const o = {};
+  S.logs.forEach(l => { if (!mid || l.mid === mid) o[l.date] = (o[l.date] || 0) + (Number(l.mins) || 0); });
+  return o;
+}
+function streak() {
+  const o = minsByDate();
+  let d = today(), n = 0;
+  if (!o[d]) d = addDays(d, -1);
+  while (o[d]) { n++; d = addDays(d, -1); }
+  return n;
+}
+function weekLogs(mid) {
+  const ws = weekStart(today()), we = addDays(ws, 6);
+  return S.logs.filter(l => l.date >= ws && l.date <= we && (!mid || l.mid === mid));
+}
+const sortLogs = arr => arr.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+
+// ---------- 工具 ----------
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function openDlg(html) { $('#dlgBody').innerHTML = html; const d = $('#dlg'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } $('#dlgBody').scrollTop = 0; }
+function closeDlg() { const d = $('#dlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
+function modSelect(id, val) {
+  return '<select id="' + id + '">' + S.modules.filter(m => !m.hidden || m.id === val).map(m => '<option value="' + m.id + '"' + (m.id === val ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select>';
+}
+function parseHash() { const [v, a, b] = (location.hash.slice(1) || 'home').split('/'); return {v, a: a && decodeURIComponent(a), b}; }
+function curMid() { const h = parseHash(); return (h.v === 'm' || h.v === 'plan' || h.v === 'logs') && mod(h.a) ? h.a : null; }
+const isMobile = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+async function saveFile(name, text, type) {
+  if (isMobile() && navigator.canShare && typeof File === 'function') {
+    try {
+      const f = new File([text], name, {type});
+      if (navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:name}); return true; }
+    } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return true;
+}
+
+// ---------- 组件 ----------
+function taskRow(t, showMod) {
+  const m = mod(t.mid) || {color:'#888', name:''};
+  const done = t.status === 'done';
+  const od = !done && t.date && t.date < today();
+  return '<div class="task' + (done ? ' done' : '') + '" style="--c:' + m.color + '">' +
+    '<button class="chk" data-act="toggle" data-id="' + t.id + '" aria-label="完成">' + (done ? '✓' : '') + '</button>' +
+    '<div class="tmain" data-act="editTask" data-id="' + t.id + '"><div class="tt">' + (t.prio == 2 && !done ? '<b class="pri">重要</b>' : '') + esc(t.title) + '</div>' +
+    '<div class="tm">' + (showMod ? '<span class="mtag">' + esc(m.name) + '</span>' : '') +
+    (t.date ? '<span class="' + (od ? 'od' : '') + '">' + dateLabel(t.date) + (od ? '（逾期' + (-diffDays(t.date, today())) + '天）' : '') + '</span>' : '<span>未排期</span>') +
+    (t.mins ? '<span>约' + fmtMins(t.mins) + '</span>' : '') +
+    (t.status === 'doing' ? '<span class="doing">进行中</span>' : '') +
+    (done && t.doneAt ? '<span>完成于' + md(t.doneAt) + '</span>' : '') + '</div></div></div>';
+}
+function taskGroups(list, showMod) {
+  const t = today(), g = {od:[], td:[], tm:[], wk:[], later:[], none:[], done:[]};
+  list.forEach(x => {
+    if (x.status === 'done') return g.done.push(x);
+    if (!x.date) return g.none.push(x);
+    const d = diffDays(x.date, t);
+    (d < 0 ? g.od : d === 0 ? g.td : d === 1 ? g.tm : d <= 7 ? g.wk : g.later).push(x);
+  });
+  const by = (a, b) => (a.date || '').localeCompare(b.date || '') || (b.prio || 0) - (a.prio || 0) || (a.created || 0) - (b.created || 0);
+  Object.keys(g).forEach(k => g[k].sort(by));
+  g.done.sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
+  const names = [['od','已逾期'],['td','今天'],['tm','明天'],['wk','未来一周'],['later','以后'],['none','未排期']];
+  let h = names.filter(([k]) => g[k].length).map(([k, n]) => '<div class="group"><div class="gt' + (k === 'od' ? ' od' : '') + '">' + n + ' · ' + g[k].length + '</div>' + g[k].map(x => taskRow(x, showMod)).join('') + '</div>').join('');
+  if (g.done.length) h += '<details class="group"><summary class="gt">已完成 · ' + g.done.length + '</summary>' + g.done.slice(0, 50).map(x => taskRow(x, showMod)).join('') + '</details>';
+  return h || '<div class="empty">还没有学习计划。<br>点「添加计划」，或者在模块里一键导入参考大纲。</div>';
+}
+function logCard(l, showMod) {
+  const m = mod(l.mid) || {color:'#888', name:''};
+  return '<article class="log" style="--c:' + m.color + '" data-act="viewLog" data-id="' + l.id + '">' +
+    '<div class="lh">' + (showMod ? '<span class="mtag">' + esc(m.name) + '</span>' : '') + '<span class="muted">' + dateLabel(l.date) + ' · ' + fmtMins(l.mins) + '</span>' +
+    (l.mastery ? '<span class="stars">' + stars(l.mastery) + '</span>' : '') + (l.review ? '<span class="rv">待复习</span>' : '') + '</div>' +
+    '<div class="lt">' + esc(l.title || '（无标题）') + '</div>' +
+    (l.content ? '<div class="lc">' + esc(l.content.slice(0, 200)) + '</div>' : '') + '</article>';
+}
+function timerBanner() {
+  if (!S.timer) return '';
+  const m = mod(S.timer.mid) || {color:'#888', name:''};
+  const run = !S.timer.end;
+  return '<div class="timer" style="--c:' + m.color + '"><div><div class="muted small">' + (run ? '正在学习' : '计时已停止') + ' · ' + esc(m.name) + '</div><div class="tv" id="tv">' + elapsed() + '</div></div>' +
+    (run ? '<button class="btn primary" data-act="stopTimer">结束并记录</button>' : '<button class="btn primary" data-act="recordTimer">写总结</button><button class="btn" data-act="dropTimer">丢弃</button>') + '</div>';
+}
+function elapsed() {
+  if (!S.timer) return '';
+  const s = Math.max(0, Math.floor(((S.timer.end || Date.now()) - S.timer.start) / 1000));
+  return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+}
+function examInfo(m) {
+  if (!m.examDate) return null;
+  const n = diffDays(m.examDate, today());
+  return n < 0 ? null : {n, name: m.examName || '考试'};
+}
+
+// ---------- 页面 ----------
+function viewHome() {
+  const t = today();
+  const todayMins = sumMins(S.logs.filter(l => l.date === t));
+  const wk = sumMins(weekLogs());
+  const goal = Number(S.settings.weekGoal) || 0;
+  let h = '';
+  if (!S.logs.length && !S.tasks.length) h += '<div class="hint">第一次用？先点一个模块，在「目标」里写下目标和考试日期，再在「计划」里导入参考大纲，就能开始了。学完点右下角的 + 写一篇总结。</div>';
+  else if (S.logs.length >= 5 && (!S.settings.lastBackup || diffDays(t, S.settings.lastBackup) >= 14)) h += '<div class="hint">数据只存在这个浏览器里，已经' + (S.settings.lastBackup ? diffDays(t, S.settings.lastBackup) + '天' : '很久') + '没备份了。<a href="#set" style="text-decoration:underline">去设置里导出一份</a></div>';
+  h += '<div class="sum"><div class="card"><b>' + fmtMins(todayMins) + '</b><span>今天已学</span></div><div class="card"><b>' + streak() + '天</b><span>连续学习</span></div><div class="card"><b>' + fmtH(wk) + '</b><span>本周' + (goal ? ' / 目标' + fmtH(goal) : '') + '</span>' + (goal ? '<div class="bar"><i style="width:' + Math.min(100, wk / goal * 100) + '%"></i></div>' : '') + '</div></div>';
+  const ex = visMods().map(m => ({m, e: examInfo(m)})).filter(x => x.e).sort((a, b) => a.e.n - b.e.n);
+  if (ex.length) h += '<h2>倒计时</h2><div class="cd">' + ex.map(({m, e}) => '<a href="#m/' + m.id + '/goal" style="--c:' + m.color + '"><div class="muted small">' + esc(m.name) + ' · ' + esc(e.name) + '</div>' + (e.n === 0 ? '<b>就是今天</b>' : '还有 <b>' + e.n + '</b> 天') + '</a>').join('') + '</div>';
+  const due = S.tasks.filter(x => x.status !== 'done' && x.date && x.date <= t && !(mod(x.mid) || {}).hidden).sort((a, b) => a.date.localeCompare(b.date) || (b.prio || 0) - (a.prio || 0));
+  h += '<h2>今天要做 <small>' + (due.length ? due.length + ' 项' : '') + '</small></h2>' + (due.length ? due.map(x => taskRow(x, true)).join('') : '<div class="empty" style="padding:14px">今天没有安排，去「计划」里排一点，或者直接开始计时。</div>');
+  h += '<h2>七个模块 <small><a href="#set">管理</a></small></h2><div class="mods">' + visMods().map(m => {
+    const ts = S.tasks.filter(x => x.mid === m.id), dn = ts.filter(x => x.status === 'done').length;
+    const ls = S.logs.filter(l => l.mid === m.id);
+    const last = ls.length ? sortLogs(ls)[0].date : null;
+    const e = examInfo(m);
+    return '<a class="mod" href="#m/' + m.id + '" style="--c:' + m.color + '"><div class="mh"><div class="ic">' + esc(m.icon) + '</div><div class="mn">' + esc(m.name) + '</div></div>' +
+      '<div class="ml">本周 ' + fmtMins(sumMins(weekLogs(m.id))) + '<br>' + (last ? '上次学习：' + dateLabel(last) : '还没开始') + (e ? '<br>' + esc(e.name) + '还有 ' + e.n + ' 天' : '') + '<br>计划 ' + dn + '/' + ts.length + '</div>' +
+      '<div class="bar"><i style="width:' + (ts.length ? dn / ts.length * 100 : 0) + '%"></i></div></a>';
+  }).join('') + '</div>';
+  const rv = sortLogs(S.logs.filter(l => l.review));
+  if (rv.length) h += '<h2>待复习 <small><a href="#logs/review">全部 ' + rv.length + '</a></small></h2>' + rv.slice(0, 3).map(l => logCard(l, true)).join('');
+  const rc = sortLogs(S.logs).slice(0, 3);
+  if (rc.length) h += '<h2>最近的总结 <small><a href="#logs">全部</a></small></h2>' + rc.map(l => logCard(l, true)).join('');
+  return h;
+}
+function modChips(base, cur, extra) {
+  return '<div class="chips"><a class="chip' + (!cur ? ' on' : '') + '" href="#' + base + '">全部</a>' + (extra || '') +
+    visMods().map(m => '<a class="chip' + (cur === m.id ? ' on' : '') + '" style="--c:' + m.color + '" href="#' + base + '/' + m.id + '">' + esc(m.name) + '</a>').join('') + '</div>';
+}
+function viewPlan(mid) {
+  if (mid && !mod(mid)) mid = null;
+  const list = S.tasks.filter(t => mid ? t.mid === mid : !(mod(t.mid) || {}).hidden);
+  return '<h2 style="margin-top:4px">学习计划 <button class="btn sm primary" data-act="newTask">+ 添加计划</button></h2>' + modChips('plan', mid) + taskGroups(list, !mid);
+}
+let logQ = '';
+function viewLogs(a) {
+  const review = a === 'review';
+  const mid = !review && mod(a) ? a : null;
+  return '<h2 style="margin-top:4px">学习总结 <button class="btn sm primary" data-act="newLog">+ 写总结</button></h2>' +
+    modChips('logs', review ? 'review' : mid, '<a class="chip' + (review ? ' on' : '') + '" style="--c:#c77d1e" href="#logs/review">待复习</a>') +
+    '<input class="search" id="q" type="search" placeholder="搜索标题、内容、疑问、标签" value="' + esc(logQ) + '">' +
+    '<div id="loglist">' + logListHTML(mid, review) + '</div>';
+}
+function logListHTML(mid, review) {
+  const q = logQ.trim().toLowerCase();
+  let list = S.logs.filter(l => (mid ? l.mid === mid : true) && (!review || l.review));
+  if (q) list = list.filter(l => [l.title, l.content, l.questions, (l.tags || []).join(' '), (mod(l.mid) || {}).name].join('\n').toLowerCase().includes(q));
+  list = sortLogs(list);
+  if (!list.length) return '<div class="empty">' + (q ? '没有找到“' + esc(logQ) + '”。' : review ? '没有待复习的内容。' : '还没有学习总结。<br>学完一段，点右下角的 + 记下学了什么、哪里不懂。') + '</div>';
+  return '<div class="muted small" style="margin:0 2px 8px">' + list.length + ' 篇 · 共 ' + fmtMins(sumMins(list)) + '</div>' + list.map(l => logCard(l, !mid)).join('');
+}
+function viewModule(id, tab) {
+  const m = mod(id);
+  const ts = S.tasks.filter(t => t.mid === id), dn = ts.filter(t => t.status === 'done').length;
+  const ls = S.logs.filter(l => l.mid === id);
+  const e = examInfo(m);
+  let h = '<div class="mhead" style="--c:' + m.color + '"><div class="row"><div class="ic">' + esc(m.icon) + '</div><div class="nm">' + esc(m.name) + '</div></div>' +
+    '<div class="gl">' + (m.goal ? esc(m.goal) : '还没写目标，去「目标」里写一句吧。') + '</div>' +
+    (e ? '<div class="exam">' + esc(e.name) + ' · ' + md(m.examDate) + ' · ' + (e.n === 0 ? '就是今天' : '还有 ' + e.n + ' 天') + '</div>' : '') +
+    '<div class="mstats"><div><b>' + fmtH(sumMins(ls)) + '</b><span>累计</span></div><div><b>' + fmtMins(sumMins(weekLogs(id))) + '</b><span>本周</span></div><div><b>' + ls.length + '</b><span>篇总结</span></div><div><b>' + dn + '/' + ts.length + '</b><span>计划完成</span></div></div></div>';
+  h += '<div class="tabs" style="--c:' + m.color + '">' + [['plan','计划'],['logs','总结'],['goal','目标']].map(([k, n]) => '<a href="#m/' + id + '/' + k + '" class="' + (tab === k ? 'on' : '') + '">' + n + '</a>').join('') + '</div>';
+  if (tab === 'logs') {
+    h += '<div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="newLog">+ 写总结</button><button class="btn" data-act="timerStart" data-mid="' + id + '">开始计时</button><span class="sp"></span>' + (ls.length ? '<button class="btn sm" data-act="exportMd" data-mid="' + id + '">导出笔记</button>' : '') + '</div>';
+    h += ls.length ? sortLogs(ls).map(l => logCard(l, false)).join('') : '<div class="empty">还没有总结。学完一段就写几句：今天学了什么、关键点、哪里还不懂。</div>';
+  } else if (tab === 'goal') {
+    h += '<div class="card"><label class="f">学习目标<textarea id="g_goal" placeholder="比如：六级 550 分以上 / 期末 85 分 / 能独立写出链表和二叉树">' + esc(m.goal) + '</textarea></label>' +
+      '<div class="two"><label class="f">考试或截止名称<input id="g_en" value="' + esc(m.examName) + '" placeholder="比如：英语六级"></label><label class="f">日期<input type="date" id="g_ed" value="' + esc(m.examDate) + '"></label></div>' +
+      '<div class="two"><label class="f">模块名称<input id="g_name" value="' + esc(m.name) + '"></label><label class="f">图标文字（1-2 个字）<input id="g_icon" maxlength="2" value="' + esc(m.icon) + '"></label></div>' +
+      '<div class="f">颜色<div class="colors">' + COLORS.map(c => '<button data-act="pickColor" data-c="' + c + '" class="' + (c === m.color ? 'on' : '') + '" style="background:' + c + '" aria-label="颜色"></button>').join('') + '</div><input type="hidden" id="g_color" value="' + m.color + '"></div>' +
+      '<div class="acts"><button class="btn" data-act="hideMod" data-mid="' + id + '">隐藏这个模块</button>' + (m.custom ? '<button class="btn danger" data-act="delMod" data-mid="' + id + '">删除</button>' : '') + '<span class="sp"></span><button class="btn primary" data-act="saveGoal" data-mid="' + id + '">保存</button></div></div>';
+  } else {
+    h += '<div class="row" style="margin-bottom:6px"><button class="btn primary" data-act="newTask">+ 添加计划</button>' + (OUTLINE[id] ? '<button class="btn" data-act="outline" data-mid="' + id + '">导入参考大纲</button>' : '') + '</div>';
+    h += taskGroups(ts, false);
+  }
+  return h;
+}
+function viewStats() {
+  const t = today(), ws = weekStart(t), goal = Number(S.settings.weekGoal) || 0;
+  const wk = weekLogs(), wkm = sumMins(wk);
+  let h = '<div class="sum" style="margin-top:4px"><div class="card"><b>' + fmtH(wkm) + '</b><span>本周' + (goal ? '（目标' + fmtH(goal) + '）' : '') + '</span>' + (goal ? '<div class="bar"><i style="width:' + Math.min(100, wkm / goal * 100) + '%"></i></div>' : '') + '</div><div class="card"><b>' + streak() + '天</b><span>连续学习</span></div><div class="card"><b>' + fmtH(sumMins(S.logs)) + '</b><span>累计 · ' + S.logs.length + '篇</span></div></div>';
+  const per = visMods().map(m => ({m, v: sumMins(wk.filter(l => l.mid === m.id))}));
+  const mx = Math.max(1, ...per.map(x => x.v));
+  h += '<h2>本周各模块 <small>' + md(ws) + ' – ' + md(addDays(ws, 6)) + '</small></h2><div class="card hbars">' + per.map(({m, v}) => '<div class="hb" style="--c:' + m.color + '"><span class="hn">' + esc(m.name) + '</span><span class="ht"><i style="width:' + (v / mx * 100) + '%"></i></span><span class="hv">' + fmtMins(v) + '</span></div>').join('') + '</div>';
+  const o = minsByDate(), start = addDays(ws, -77);
+  let cells = '';
+  for (let i = 0; i < 84; i++) {
+    const d = addDays(start, i), v = o[d] || 0;
+    const lv = v <= 0 ? 0 : v < 30 ? 1 : v < 60 ? 2 : v < 120 ? 3 : 4;
+    cells += '<i class="' + (lv ? 'l' + lv : '') + (d > t ? ' fut' : '') + '" title="' + d + ' ' + fmtMins(v) + '"></i>';
+  }
+  h += '<h2>近 12 周 <small>每格一天，越深学得越久</small></h2><div class="card"><div class="heat">' + cells + '</div><div class="legend">少 <i></i><i class="l1" style="background:#b7d3ef"></i><i style="background:#7aaee0"></i><i style="background:#3b7dd8"></i><i style="background:#1f4f96"></i> 多（2小时+）</div></div>';
+  const weeks = [];
+  for (let i = 7; i >= 0; i--) { const s = addDays(ws, -7 * i), e = addDays(s, 6); weeks.push({s, v: sumMins(S.logs.filter(l => l.date >= s && l.date <= e))}); }
+  const wmx = Math.max(1, ...weeks.map(w => w.v));
+  h += '<h2>每周时长</h2><div class="card"><div class="vbars">' + weeks.map(w => '<div><em>' + (w.v ? Math.round(w.v / 6) / 10 + 'h' : '') + '</em><i style="height:' + (w.v / wmx * 85) + '%"></i><span>' + md(w.s).replace('月', '/').replace('日', '') + '</span></div>').join('') + '</div></div>';
+  h += '<h2>各模块累计</h2><div class="card"><table class="mt"><tr><th>模块</th><th>时长</th><th>总结</th><th>计划</th><th>掌握度</th></tr>' + visMods().map(m => {
+    const ls = S.logs.filter(l => l.mid === m.id), ts = S.tasks.filter(x => x.mid === m.id), ms = ls.filter(l => l.mastery);
+    return '<tr><td><span class="mtag" style="--c:' + m.color + '">' + esc(m.name) + '</span></td><td>' + fmtH(sumMins(ls)) + '</td><td>' + ls.length + '</td><td>' + ts.filter(x => x.status === 'done').length + '/' + ts.length + '</td><td>' + (ms.length ? (ms.reduce((a, l) => a + l.mastery, 0) / ms.length).toFixed(1) : '-') + '</td></tr>';
+  }).join('') + '</table></div>';
+  return h;
+}
+function viewSettings() {
+  const lb = S.settings.lastBackup;
+  return '<h2 style="margin-top:4px">设置</h2><div class="card set">' +
+    '<div class="item"><div><b>每周学习目标</b><p>首页和统计里会显示进度</p></div><input id="wg" type="number" min="0" step="1" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px" value="' + Math.round((Number(S.settings.weekGoal) || 0) / 60) + '"> 小时</div>' +
+    '<div class="item"><div><b>导出备份</b><p>把所有计划、总结存成一个文件。换手机、清浏览器之前一定要先导出。' + (lb ? '上次备份：' + dateLabel(lb) : '还没备份过') + '</p></div><button class="btn" data-act="exportJson">导出</button></div>' +
+    '<div class="item"><div><b>从备份恢复</b><p>选择之前导出的 .json 文件，会覆盖现在的数据</p></div><button class="btn" data-act="importJson">恢复</button></div>' +
+    '<div class="item"><div><b>导出全部总结</b><p>存成 Markdown 笔记，可以用备忘录、Notion、Typora 打开</p></div><button class="btn" data-act="exportMd">导出</button></div>' +
+    '</div><h2>模块</h2><div class="card set">' + S.modules.map(m => '<div class="item" style="--c:' + m.color + '"><div class="ic">' + esc(m.icon) + '</div><div><b>' + esc(m.name) + '</b>' + (m.hidden ? '<p>已隐藏</p>' : '') + '</div><button class="btn sm" data-act="toggleHide" data-mid="' + m.id + '">' + (m.hidden ? '显示' : '隐藏') + '</button><a class="btn sm" href="#m/' + m.id + '/goal">编辑</a></div>').join('') +
+    '<div class="item"><div><b>添加新模块</b><p>比如线性代数、概率论</p></div><button class="btn" data-act="addMod">添加</button></div></div>' +
+    '<h2>关于数据</h2><div class="card set"><div class="item"><div><p style="font-size:13px">所有内容只保存在这台设备的这个浏览器里，不上传到任何地方，断网也能用。电脑和手机的数据不互通，想换设备就用「导出备份」→「从备份恢复」。</p><p id="persist"></p></div></div>' +
+    '<div class="item"><div><b style="color:var(--red)">清空全部数据</b><p>删除所有计划和总结，无法撤销</p></div><button class="btn danger" data-act="wipe">清空</button></div></div>' +
+    '<p class="muted small" style="text-align:center;margin-top:20px">学记 v1.0</p>';
+}
+
+// ---------- 表单 ----------
+function taskForm(id, preMid) {
+  const t = id ? S.tasks.find(x => x.id === id) : {mid: preMid || curMid() || visMods()[0].id, title:'', date: today(), mins: 60, prio: 1, note:'', status:'todo'};
+  if (!t) return;
+  openDlg('<h3>' + (id ? '编辑计划' : '添加学习计划') + '</h3>' +
+    '<label class="f">模块' + modSelect('f_mid', t.mid) + '</label>' +
+    '<label class="f">要做什么<input id="f_title" value="' + esc(t.title) + '" placeholder="比如：第 3 章 栈与队列，做完课后题"></label>' +
+    '<div class="two"><label class="f">计划日期（可留空）<input type="date" id="f_date" value="' + esc(t.date || '') + '"></label><label class="f">预计时长（分钟）<input type="number" inputmode="numeric" id="f_mins" min="0" step="5" value="' + (t.mins || '') + '"></label></div>' +
+    '<div class="two"><label class="f">优先级<select id="f_prio"><option value="0"' + (t.prio == 0 ? ' selected' : '') + '>一般</option><option value="1"' + (t.prio == 1 ? ' selected' : '') + '>正常</option><option value="2"' + (t.prio == 2 ? ' selected' : '') + '>重要</option></select></label>' +
+    '<label class="f">状态<select id="f_status"><option value="todo"' + (t.status === 'todo' ? ' selected' : '') + '>待开始</option><option value="doing"' + (t.status === 'doing' ? ' selected' : '') + '>进行中</option><option value="done"' + (t.status === 'done' ? ' selected' : '') + '>已完成</option></select></label></div>' +
+    '<label class="f">备注<textarea id="f_note" placeholder="页码、资料、要求……">' + esc(t.note) + '</textarea></label>' +
+    (id && t.status !== 'done' ? '<button class="btn" style="width:100%" data-act="finishTask" data-id="' + id + '">完成，并写一篇总结</button>' : '') +
+    '<div class="acts">' + (id ? '<button class="btn danger" data-act="delTask" data-id="' + id + '">删除</button>' : '') + '<span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn primary" data-act="saveTask" data-id="' + (id || '') + '">保存</button></div>');
+  if (!id) setTimeout(() => { const el = $('#f_title'); if (el && !isMobile()) el.focus(); }, 50);
+}
+function taskOptions(mid, sel) {
+  return '<option value="">不关联</option>' + S.tasks.filter(t => t.mid === mid && (t.status !== 'done' || t.id === sel)).sort((a, b) => (a.date || '9').localeCompare(b.date || '9')).map(t => '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.title) + (t.date ? '（' + md(t.date) + '）' : '') + '</option>').join('');
+}
+let formTimer = false;
+function logForm(id, pre) {
+  pre = pre || {};
+  const l = id ? S.logs.find(x => x.id === id) : {mid: pre.mid || curMid() || visMods()[0].id, date: today(), mins: pre.mins || 60, title: pre.title || '', content:'', mastery: 0, questions:'', review: false, tags: [], taskId: pre.taskId || ''};
+  if (!l) return;
+  formTimer = !!pre.fromTimer;
+  openDlg('<h3>' + (id ? '编辑总结' : '写学习总结') + '</h3>' +
+    '<label class="f">模块' + modSelect('l_mid', l.mid) + '</label>' +
+    '<div class="two"><label class="f">日期<input type="date" id="l_date" value="' + esc(l.date) + '"></label><label class="f">学了多久（分钟）<input type="number" inputmode="numeric" id="l_mins" min="0" step="5" value="' + (l.mins || '') + '"></label></div>' +
+    '<label class="f">标题<input id="l_title" value="' + esc(l.title) + '" placeholder="比如：牛顿法与拟牛顿法"></label>' +
+    '<label class="f">学了什么、关键点<textarea class="big" id="l_content" placeholder="用自己的话写：今天学了哪些内容，最重要的公式/结论/代码是什么">' + esc(l.content) + '</textarea></label>' +
+    '<label class="f">还没搞懂的地方<textarea id="l_q" placeholder="下次要问老师、查资料或者重看的地方">' + esc(l.questions) + '</textarea></label>' +
+    '<div class="f">掌握程度<div class="starin" id="starin">' + [1,2,3,4,5].map(n => '<button data-act="star" data-n="' + n + '" class="' + (n <= l.mastery ? 'on' : '') + '">★</button>').join('') + '</div><input type="hidden" id="l_mastery" value="' + (l.mastery || 0) + '"></div>' +
+    '<label class="ck"><input type="checkbox" id="l_review"' + (l.review ? ' checked' : '') + '> 标记为「待复习」</label>' +
+    '<label class="f">标签（空格或逗号分开）<input id="l_tags" value="' + esc((l.tags || []).join(' ')) + '" placeholder="比如：重点 真题 第3章"></label>' +
+    '<label class="f">关联的计划<select id="l_task">' + taskOptions(l.mid, l.taskId) + '</select></label>' +
+    '<label class="ck"><input type="checkbox" id="l_finish"' + (pre.taskId ? ' checked' : '') + '> 同时把关联的计划标记为已完成</label>' +
+    '<div class="acts">' + (id ? '<button class="btn danger" data-act="delLog" data-id="' + id + '">删除</button>' : '') + '<span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn primary" data-act="saveLog" data-id="' + (id || '') + '">保存</button></div>');
+  $('#l_mid').onchange = e => { $('#l_task').innerHTML = taskOptions(e.target.value, ''); };
+}
+function viewLogDlg(id) {
+  const l = S.logs.find(x => x.id === id); if (!l) return;
+  const m = mod(l.mid) || {name:'', color:'#888'};
+  const t = l.taskId ? S.tasks.find(x => x.id === l.taskId) : null;
+  openDlg('<div class="lh" style="--c:' + m.color + '"><span class="mtag">' + esc(m.name) + '</span><span class="muted">' + dateLabel(l.date) + ' · ' + fmtMins(l.mins) + '</span>' + (l.mastery ? '<span class="stars">' + stars(l.mastery) + '</span>' : '') + (l.review ? '<span class="rv">待复习</span>' : '') + '</div>' +
+    '<h3 style="margin:8px 0 10px">' + esc(l.title || '（无标题）') + '</h3>' +
+    (l.content ? '<div class="detail">' + esc(l.content) + '</div>' : '<div class="muted">（没有写内容）</div>') +
+    (l.questions ? '<div class="box"><b>还没搞懂：</b>\n' + esc(l.questions) + '</div>' : '') +
+    (t ? '<div class="muted small" style="margin-top:10px">关联计划：' + esc(t.title) + '</div>' : '') +
+    ((l.tags || []).length ? '<div>' + l.tags.map(x => '<span class="tag">#' + esc(x) + '</span>').join('') + '</div>' : '') +
+    '<div class="acts">' + (l.review ? '<button class="btn" data-act="reviewed" data-id="' + id + '">复习完了</button>' : '<button class="btn" data-act="markReview" data-id="' + id + '">加入待复习</button>') + '<span class="sp"></span><button class="btn" data-act="close">关闭</button><button class="btn primary" data-act="editLog" data-id="' + id + '">编辑</button></div>');
+}
+function outlineDlg(mid) {
+  const items = OUTLINE[mid] || [], m = mod(mid);
+  const have = new Set(S.tasks.filter(t => t.mid === mid).map(t => t.title));
+  openDlg('<h3>导入参考大纲 · ' + esc(m.name) + '</h3><p class="muted small" style="line-height:1.6">这是一份常见的学习顺序，只作参考。你们课本或考试大纲不一样的话，导入后随时改、删，或者只勾自己要的。</p>' +
+    '<div class="olist">' + items.map((x, i) => '<label class="ck"><input type="checkbox" class="oi" value="' + i + '"' + (have.has(x) ? '' : ' checked') + '> ' + esc(x) + (have.has(x) ? ' <span class="muted small">（已有）</span>' : '') + '</label>').join('') + '</div>' +
+    '<div class="two"><label class="f">从哪天开始<input type="date" id="o_start" value="' + today() + '"></label><label class="f">每项间隔几天<input type="number" inputmode="numeric" id="o_gap" value="2" min="0"></label></div>' +
+    '<label class="f">每项预计时长（分钟）<input type="number" inputmode="numeric" id="o_mins" value="90" min="0" step="10"></label>' +
+    '<p class="muted small">间隔填 0：不排日期，全部放进「未排期」，以后自己排。</p>' +
+    '<div class="acts"><span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn primary" data-act="doOutline" data-mid="' + mid + '">导入</button></div>');
+}
+function fabMenu() {
+  const m = curMid() ? mod(curMid()) : null;
+  openDlg('<h3>' + (m ? esc(m.name) : '添加') + '</h3><div class="menu">' +
+    '<button data-act="newLog">写学习总结<small>记下今天学了什么、哪里不懂</small></button>' +
+    '<button data-act="newTask">添加学习计划<small>安排要学的内容和日期</small></button>' +
+    (S.timer ? '' : '<button data-act="timerPick">开始计时<small>学完自动算出时长</small></button>') +
+    '</div><div class="acts"><span class="sp"></span><button class="btn" data-act="close">取消</button></div>');
+}
+function timerPick() {
+  const pre = curMid();
+  openDlg('<h3>开始计时</h3><p class="muted small">学的是哪一门？</p><div class="menu">' + visMods().map(m => '<button data-act="timerStart" data-mid="' + m.id + '" style="border-left:4px solid ' + m.color + (m.id === pre ? ';font-weight:700' : '') + '">' + esc(m.name) + '</button>').join('') + '</div><div class="acts"><span class="sp"></span><button class="btn" data-act="close">取消</button></div>');
+}
+function mdExport(mid) {
+  const mods = mid ? [mod(mid)] : S.modules;
+  let out = '# 学记 · 学习总结' + (mid ? ' · ' + mods[0].name : '') + '\n\n导出时间：' + today() + '\n';
+  mods.forEach(m => {
+    const ls = sortLogs(S.logs.filter(l => l.mid === m.id));
+    if (!ls.length) return;
+    out += '\n## ' + m.name + '（' + ls.length + ' 篇，共 ' + fmtMins(sumMins(ls)) + '）\n';
+    if (m.goal) out += '\n目标：' + m.goal + '\n';
+    ls.forEach(l => {
+      out += '\n### ' + l.date + ' ' + (l.title || '（无标题）') + '\n\n时长：' + fmtMins(l.mins) + (l.mastery ? ' · 掌握程度：' + stars(l.mastery) : '') + (l.review ? ' · 待复习' : '') + ((l.tags || []).length ? ' · 标签：' + l.tags.join('、') : '') + '\n';
+      if (l.content) out += '\n' + l.content + '\n';
+      if (l.questions) out += '\n**还没搞懂：**\n\n' + l.questions + '\n';
+    });
+  });
+  return out;
+}
+
+// ---------- 动作 ----------
+const A = {
+  nav: d => { location.hash = d.to; },
+  close: () => { closeDlg(); if (formTimer) { formTimer = false; render(); } },
+  fab: () => fabMenu(),
+  newTask: () => taskForm(null),
+  newLog: () => logForm(null),
+  editTask: d => taskForm(d.id),
+  editLog: d => logForm(d.id),
+  viewLog: d => viewLogDlg(d.id),
+  toggle: d => {
+    const t = S.tasks.find(x => x.id === d.id); if (!t) return;
+    if (t.status === 'done') { t.status = 'todo'; t.doneAt = ''; } else { t.status = 'done'; t.doneAt = today(); toast('完成一项，记得写几句总结'); }
+    save(); render();
+  },
+  saveTask: d => {
+    const title = $('#f_title').value.trim();
+    if (!title) { toast('写一下要做什么'); return; }
+    const status = $('#f_status').value;
+    const o = {mid: $('#f_mid').value, title, date: $('#f_date').value, mins: Number($('#f_mins').value) || 0, prio: Number($('#f_prio').value), note: $('#f_note').value.trim(), status};
+    if (d.id) {
+      const t = S.tasks.find(x => x.id === d.id);
+      if (status === 'done' && t.status !== 'done') o.doneAt = today();
+      if (status !== 'done') o.doneAt = '';
+      Object.assign(t, o);
+    } else S.tasks.push(Object.assign({id: uid(), created: Date.now(), doneAt: status === 'done' ? today() : ''}, o));
+    save(); closeDlg(); render(); toast('已保存');
+  },
+  delTask: d => {
+    if (!confirm('删除这个计划？')) return;
+    S.tasks = S.tasks.filter(x => x.id !== d.id);
+    S.logs.forEach(l => { if (l.taskId === d.id) l.taskId = ''; });
+    save(); closeDlg(); render();
+  },
+  finishTask: d => {
+    const t = S.tasks.find(x => x.id === d.id); if (!t) return;
+    logForm(null, {mid: t.mid, title: t.title, taskId: t.id, mins: t.mins || 60});
+  },
+  star: (d, el) => {
+    const cur = Number($('#l_mastery').value), n = Number(d.n);
+    const v = cur === n ? 0 : n;
+    $('#l_mastery').value = v;
+    $$('#starin button').forEach((b, i) => b.classList.toggle('on', i < v));
+  },
+  saveLog: d => {
+    const title = $('#l_title').value.trim(), content = $('#l_content').value.trim();
+    if (!title && !content) { toast('至少写个标题或内容'); return; }
+    const date = $('#l_date').value || today();
+    const o = {mid: $('#l_mid').value, date, mins: Number($('#l_mins').value) || 0, title, content, questions: $('#l_q').value.trim(), mastery: Number($('#l_mastery').value) || 0, review: $('#l_review').checked, tags: $('#l_tags').value.split(/[,，、\s]+/).map(s => s.replace(/^#/, '')).filter(Boolean), taskId: $('#l_task').value};
+    if (d.id) Object.assign(S.logs.find(x => x.id === d.id), o);
+    else S.logs.push(Object.assign({id: uid(), created: Date.now()}, o));
+    if (o.taskId && $('#l_finish').checked) { const t = S.tasks.find(x => x.id === o.taskId); if (t && t.status !== 'done') { t.status = 'done'; t.doneAt = today(); } }
+    if (formTimer && !d.id) { S.timer = null; formTimer = false; }
+    save(); closeDlg(); render(); toast('总结已保存');
+  },
+  delLog: d => { if (!confirm('删除这篇总结？')) return; S.logs = S.logs.filter(x => x.id !== d.id); save(); closeDlg(); render(); },
+  reviewed: d => { const l = S.logs.find(x => x.id === d.id); l.review = false; l.reviewedAt = today(); save(); closeDlg(); render(); toast('复习完成'); },
+  markReview: d => { const l = S.logs.find(x => x.id === d.id); l.review = true; save(); viewLogDlg(d.id); render(); },
+  outline: d => outlineDlg(d.mid),
+  doOutline: d => {
+    const idx = $$('.oi').filter(x => x.checked).map(x => Number(x.value));
+    if (!idx.length) { toast('至少勾一项'); return; }
+    const start = $('#o_start').value || today(), gap = Math.max(0, Number($('#o_gap').value) || 0), mins = Number($('#o_mins').value) || 0;
+    idx.forEach((i, k) => S.tasks.push({id: uid(), created: Date.now() + k, mid: d.mid, title: OUTLINE[d.mid][i], date: gap ? addDays(start, k * gap) : '', mins, prio: 1, note: '', status: 'todo', doneAt: ''}));
+    save(); closeDlg(); render(); toast('导入了 ' + idx.length + ' 项');
+  },
+  pickColor: (d, el) => { $('#g_color').value = d.c; $$('.colors button').forEach(b => b.classList.toggle('on', b === el)); },
+  saveGoal: d => {
+    const m = mod(d.mid), name = $('#g_name').value.trim();
+    if (!name) { toast('模块名称不能为空'); return; }
+    Object.assign(m, {goal: $('#g_goal').value.trim(), examName: $('#g_en').value.trim(), examDate: $('#g_ed').value, name, icon: $('#g_icon').value.trim() || name.slice(0, 1), color: $('#g_color').value});
+    save(); render(); toast('已保存');
+  },
+  hideMod: d => { if (!confirm('隐藏后首页不再显示，内容不会删除，可以在设置里再打开。')) return; mod(d.mid).hidden = true; save(); location.hash = 'home'; },
+  toggleHide: d => { const m = mod(d.mid); if (!m.hidden && visMods().length <= 1) { toast('至少留一个模块'); return; } m.hidden = !m.hidden; save(); render(); },
+  delMod: d => {
+    const n = S.tasks.filter(t => t.mid === d.mid).length + S.logs.filter(l => l.mid === d.mid).length;
+    if (!confirm(n ? '这个模块里有 ' + n + ' 条内容，会一起删除，确定吗？' : '删除这个模块？')) return;
+    S.modules = S.modules.filter(m => m.id !== d.mid); S.tasks = S.tasks.filter(t => t.mid !== d.mid); S.logs = S.logs.filter(l => l.mid !== d.mid);
+    if (S.timer && S.timer.mid === d.mid) S.timer = null;
+    save(); location.hash = 'set';
+  },
+  addMod: () => {
+    const name = (prompt('新模块的名称', '') || '').trim(); if (!name) return;
+    const id = 'm' + uid();
+    S.modules.push({id, name, icon: name.slice(0, 1), color: COLORS[S.modules.length % COLORS.length], goal: '', examName: '', examDate: '', hidden: false, custom: true});
+    save(); location.hash = 'm/' + id + '/goal';
+  },
+  timerPick: () => timerPick(),
+  timerStart: d => { if (S.timer) { toast('已经在计时了'); closeDlg(); return; } S.timer = {mid: d.mid, start: Date.now(), end: null}; save(); closeDlg(); render(); window.scrollTo(0, 0); toast('开始计时，加油'); },
+  stopTimer: () => { S.timer.end = Date.now(); save(); render(); A.recordTimer(); },
+  recordTimer: () => { const mins = Math.max(1, Math.round((S.timer.end - S.timer.start) / 60000)); logForm(null, {mid: S.timer.mid, mins, fromTimer: true}); },
+  dropTimer: () => { if (!confirm('丢弃这次计时？')) return; S.timer = null; save(); render(); },
+  exportJson: async () => {
+    const ok = await saveFile('学记备份-' + today() + '.json', JSON.stringify(Object.assign({}, S, {app: 'xueji', exportedAt: new Date().toISOString()}), null, 1), 'application/json');
+    if (ok) { S.settings.lastBackup = today(); save(); render(); toast('备份已导出'); }
+  },
+  importJson: () => { $('#fileIn').value = ''; $('#fileIn').click(); },
+  exportMd: d => {
+    if (!S.logs.length) { toast('还没有总结可以导出'); return; }
+    const m = d.mid ? mod(d.mid) : null;
+    saveFile('学记' + (m ? '-' + m.name : '') + '-' + today() + '.md', mdExport(d.mid), 'text/markdown');
+  },
+  wipe: () => {
+    if (!confirm('确定清空全部计划和总结？')) return;
+    if (!confirm('再确认一次：清空后无法恢复。没有备份的话，先点取消去导出。')) return;
+    S = defaults(); save(); location.hash = 'home'; render(); toast('已清空');
+  }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const f = A[el.dataset.act];
+  if (f) { e.preventDefault(); f(el.dataset, el, e); }
+});
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) A.close(); });
+$('#dlg').addEventListener('cancel', () => { if (formTimer) { formTimer = false; setTimeout(render, 0); } });
+$('#fileIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let d;
+    try { d = JSON.parse(r.result); } catch (err) { toast('这个文件打不开，不是学记的备份'); return; }
+    if (!d || !Array.isArray(d.modules) || !Array.isArray(d.logs)) { toast('这个文件不是学记的备份'); return; }
+    if (!confirm('备份里有 ' + d.logs.length + ' 篇总结、' + (d.tasks || []).length + ' 个计划。恢复会覆盖现在的数据，继续吗？')) return;
+    delete d.app; delete d.exportedAt;
+    S = migrate(d); save(); location.hash = 'home'; render(); toast('恢复完成');
+  };
+  r.readAsText(f);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') {
+    logQ = e.target.value;
+    const {a} = parseHash();
+    $('#loglist').innerHTML = logListHTML(a !== 'review' && mod(a) ? a : null, a === 'review');
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'wg') { S.settings.weekGoal = Math.max(0, Number(e.target.value) || 0) * 60; save(); toast('每周目标已更新'); }
+});
+
+// ---------- 渲染 ----------
+function render() {
+  const {v, a, b} = parseHash();
+  const now = new Date();
+  $('#hdate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WD[now.getDay()];
+  let h;
+  if (v === 'm' && mod(a)) h = viewModule(a, ['plan','logs','goal'].includes(b) ? b : 'plan');
+  else if (v === 'plan') h = viewPlan(a);
+  else if (v === 'logs') h = viewLogs(a);
+  else if (v === 'stats') h = viewStats();
+  else if (v === 'set') h = viewSettings();
+  else h = viewHome();
+  $('#app').innerHTML = timerBanner() + h;
+  const tab = v === 'm' ? 'home' : (['plan','logs','stats','set'].includes(v) ? v : 'home');
+  $$('#tabbar button').forEach(btn => btn.classList.toggle('on', btn.dataset.to === tab));
+  if (v === 'set' && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => { const el = $('#persist'); if (el) el.textContent = p ? '已申请长期保存，浏览器不会自动清理。' : '提示：iPhone 上从主屏幕图标打开，数据最稳。'; }).catch(() => {});
+}
+let lastHash = location.hash;
+window.addEventListener('hashchange', () => { if (location.hash !== lastHash) { lastHash = location.hash; if (!location.hash.startsWith('#logs')) logQ = ''; window.scrollTo(0, 0); } render(); });
+setInterval(() => { const el = $('#tv'); if (el && S.timer && !S.timer.end) el.textContent = elapsed(); }, 1000);
+let lastDay = today();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
+window.addEventListener('storage', e => { if (e.key === KEY) { try { S = migrate(JSON.parse(e.newValue)); render(); } catch (err) {} } });
+render();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
