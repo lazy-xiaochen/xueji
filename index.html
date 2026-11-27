@@ -76,6 +76,10 @@ h2 small{font-weight:400;color:var(--muted);font-size:13px}
 .rv{font-size:11px;color:#c77d1e;border:1px solid currentColor;border-radius:5px;padding:0 5px}
 .stars{color:#e0a526;letter-spacing:1px;font-size:13px}
 .empty{text-align:center;color:var(--muted);padding:28px 10px;line-height:1.9;font-size:14px}
+.sp-cd{display:flex;gap:8px;margin:4px 0 12px}.sp-cd>div{flex:1;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:12px 6px;text-align:center}.sp-cd b{display:block;font-size:26px;color:#3b7dd8}.sp-cd span{font-size:12px;color:var(--muted)}
+.sp-admit{border-left:4px solid #c77d1e;margin-bottom:12px}.sp-admit.ok{border-left-color:#4f8a5b}
+.sp-kinds{display:flex;gap:8px;margin:8px 0 12px}.sp-kinds>div{flex:1;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 6px;text-align:center;font-size:13px}.sp-kinds .on{color:#fff;background:#3b7dd8}.sp-kinds b{display:block;font-size:15px;margin-bottom:2px}
+.sp-row{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow);border-left:4px solid #3b7dd8;cursor:pointer}.sp-row .k{flex:none;font-weight:700;color:#3b7dd8}.sp-row .t{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-word}
 .mhead{border-radius:16px;padding:16px;color:#fff;background:var(--c);margin-bottom:12px}
 .mhead .ic{background:rgba(255,255,255,.22);width:44px;height:44px;font-size:18px}
 .mhead .nm{font-size:20px;font-weight:700}
@@ -213,7 +217,7 @@ function dateLabel(s) {
 
 // ---------- 数据 ----------
 function defaults() {
-  return {v:1, modules: DEFAULT_MODS.map(m => ({...m, goal:'', examName:'', examDate:'', hidden:false, custom:false})), tasks:[], logs:[], timer:null, settings:{weekGoal:600, lastBackup:''}};
+  return {v:1, modules: DEFAULT_MODS.map(m => ({...m, goal:'', examName:'', examDate:'', hidden:false, custom:false})), tasks:[], logs:[], timer:null, settings:{weekGoal:600, lastBackup:''}, sprint:{practice:[], admitDone:false}};
 }
 function migrate(d) {
   if (!d || !Array.isArray(d.modules)) return defaults();
@@ -222,6 +226,8 @@ function migrate(d) {
   d.logs = Array.isArray(d.logs) ? d.logs : [];
   d.settings = Object.assign({weekGoal:600, lastBackup:''}, d.settings || {});
   if (d.timer && !d.timer.start) d.timer = null;
+  d.sprint = Object.assign({practice:[], admitDone:false}, d.sprint || {});
+  if (!Array.isArray(d.sprint.practice)) d.sprint.practice = [];
   d.modules.forEach(m => { m.goal = m.goal || ''; m.examName = m.examName || ''; m.examDate = m.examDate || ''; m.hidden = !!m.hidden; m.color = m.color || '#5b6b8a'; m.icon = m.icon || (m.name || '?').slice(0, 1); });
   return d;
 }
@@ -333,6 +339,61 @@ function examInfo(m) {
   return n < 0 ? null : {n, name: m.examName || '考试'};
 }
 
+// ---------- 六级冲刺 ----------
+// 时间按北京时间（UTC+8）固定，手机时区改了也不会算错
+const CET = {name:'英语六级', exam: Date.parse('2026-12-12T15:00:00+08:00'), examEnd: Date.parse('2026-12-12T17:25:00+08:00'), admit: Date.parse('2026-12-01T09:00:00+08:00')};
+const SP_KINDS = [['listen','听力'],['read','阅读'],['write','写作']];
+const spName = k => (SP_KINDS.find(x => x[0] === k) || ['', '练习'])[1];
+function cetLeft() {
+  const ms = CET.exam - Date.now();
+  if (ms <= 0) return null;
+  return {d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24};
+}
+function sprintCard() {
+  const now = Date.now();
+  if (now > CET.examEnd) return '';
+  const L = cetLeft();
+  return '<a href="#m/eng/sprint" style="--c:#3b7dd8"><div class="muted small">英语考级 · 六级冲刺</div>' + (L ? '还有 <b>' + L.d + '</b> 天' + (L.d < 3 ? ' ' + L.h + ' 小时' : '') : '<b>正在考试</b>') + '</a>';
+}
+function viewSprint() {
+  const now = Date.now(), t = today(), L = cetLeft();
+  const P = S.sprint.practice;
+  let h = '';
+  if (now > CET.examEnd) h += '<div class="card" style="margin-bottom:12px"><b>六级考完了，辛苦了。</b><div class="muted small" style="margin-top:6px">下面的练习记录都还在。</div></div>';
+  else h += '<div class="sp-cd"><div><b>' + (L ? L.d : 0) + '</b><span>天</span></div><div><b>' + (L ? L.h : 0) + '</b><span>小时</span></div></div>' +
+    '<div class="muted small" style="margin:-4px 2px 12px">距离 12月12日 15:00 六级笔试开考（北京时间 15:00–17:25）</div>';
+  if (now <= CET.examEnd) {
+    const open = now >= CET.admit;
+    h += '<div class="card sp-admit' + (S.sprint.admitDone ? ' ok' : '') + '"><b>准考证打印</b><div class="small" style="margin-top:6px;line-height:1.7">' +
+      (S.sprint.admitDone ? '已经打印好了。考试那天记得带上准考证和身份证。' :
+        open ? '现在已经可以打印了。登录 CET 报名网站（cet-bm.neea.edu.cn）下载打印，顺便看一下考点、考场和座位。' :
+        '12月1日 9:00（北京时间）起可以打印，登录 CET 报名网站（cet-bm.neea.edu.cn）下载。') +
+      '</div><div class="acts" style="margin-top:8px"><span class="sp"></span><button class="btn sm" data-act="admitToggle">' + (S.sprint.admitDone ? '改成还没打印' : '我已经打印了') + '</button></div></div>';
+  }
+  const td = P.filter(x => x.date === t);
+  h += '<h2>今天的练习 <button class="btn sm primary" data-act="newSp">+ 记一条</button></h2><div class="sp-kinds">' +
+    SP_KINDS.map(([k, n]) => { const r = td.filter(x => x.kind === k); return '<div class="' + (r.length ? 'on' : '') + '"><b>' + n + '</b>' + (r.length ? fmtMins(sumMins(r)) : '还没练') + '</div>'; }).join('') + '</div>';
+  const list = P.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+  if (!list.length) h += '<div class="empty">还没有练习记录。<br>做完一套听力、一篇阅读或一篇作文，点「+ 记一条」写下来。</div>';
+  else {
+    h += '<div class="muted small" style="margin:0 2px 8px">共 ' + list.length + ' 条 · ' + SP_KINDS.map(([k, n]) => n + ' ' + fmtMins(sumMins(P.filter(x => x.kind === k)))).join(' · ') + '</div>';
+    let last = '';
+    list.forEach(x => {
+      if (x.date !== last) { last = x.date; h += '<div class="muted small" style="margin:10px 2px 6px">' + dateLabel(x.date) + '</div>'; }
+      h += '<div class="sp-row" data-act="editSp" data-id="' + x.id + '"><span class="k">' + spName(x.kind) + '</span><span class="t">' + (x.note ? esc(x.note) : '<span class="muted">（没写备注）</span>') + '</span><span class="muted small">' + fmtMins(x.mins) + '</span></div>';
+    });
+  }
+  return h;
+}
+function spForm(id) {
+  const x = id ? S.sprint.practice.find(p => p.id === id) : {kind:'listen', date: today(), mins: 30, note:''};
+  openDlg('<h3>' + (id ? '修改练习记录' : '记一条练习') + '</h3>' +
+    '<label class="f">练的是<select id="sp_kind">' + SP_KINDS.map(([k, n]) => '<option value="' + k + '"' + (x.kind === k ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
+    '<div class="two"><label class="f">日期<input type="date" id="sp_date" value="' + esc(x.date) + '"></label><label class="f">用时（分钟）<input type="number" id="sp_mins" min="0" inputmode="numeric" value="' + esc(x.mins) + '"></label></div>' +
+    '<label class="f">备注<textarea id="sp_note" placeholder="比如：2023年6月第1套听力，对了18/25；长对话错得多">' + esc(x.note) + '</textarea></label>' +
+    '<div class="acts">' + (id ? '<button class="btn danger" data-act="delSp" data-id="' + id + '">删除</button>' : '') + '<span class="sp"></span><button class="btn" data-act="close">取消</button><button class="btn primary" data-act="saveSp"' + (id ? ' data-id="' + id + '"' : '') + '>保存</button></div>');
+}
+
 // ---------- 页面 ----------
 function viewHome() {
   const t = today();
@@ -344,7 +405,8 @@ function viewHome() {
   else if (S.logs.length >= 5 && (!S.settings.lastBackup || diffDays(t, S.settings.lastBackup) >= 14)) h += '<div class="hint">数据只存在这个浏览器里，已经' + (S.settings.lastBackup ? diffDays(t, S.settings.lastBackup) + '天' : '很久') + '没备份了。<a href="#set" style="text-decoration:underline">去设置里导出一份</a></div>';
   h += '<div class="sum"><div class="card"><b>' + fmtMins(todayMins) + '</b><span>今天已学</span></div><div class="card"><b>' + streak() + '天</b><span>连续学习</span></div><div class="card"><b>' + fmtH(wk) + '</b><span>本周' + (goal ? ' / 目标' + fmtH(goal) : '') + '</span>' + (goal ? '<div class="bar"><i style="width:' + Math.min(100, wk / goal * 100) + '%"></i></div>' : '') + '</div></div>';
   const ex = visMods().map(m => ({m, e: examInfo(m)})).filter(x => x.e).sort((a, b) => a.e.n - b.e.n);
-  if (ex.length) h += '<h2>倒计时</h2><div class="cd">' + ex.map(({m, e}) => '<a href="#m/' + m.id + '/goal" style="--c:' + m.color + '"><div class="muted small">' + esc(m.name) + ' · ' + esc(e.name) + '</div>' + (e.n === 0 ? '<b>就是今天</b>' : '还有 <b>' + e.n + '</b> 天') + '</a>').join('') + '</div>';
+  const spc = sprintCard();
+  if (ex.length || spc) h += '<h2>倒计时</h2><div class="cd">' + spc + ex.map(({m, e}) => '<a href="#m/' + m.id + '/goal" style="--c:' + m.color + '"><div class="muted small">' + esc(m.name) + ' · ' + esc(e.name) + '</div>' + (e.n === 0 ? '<b>就是今天</b>' : '还有 <b>' + e.n + '</b> 天') + '</a>').join('') + '</div>';
   const due = S.tasks.filter(x => x.status !== 'done' && x.date && x.date <= t && !(mod(x.mid) || {}).hidden).sort((a, b) => a.date.localeCompare(b.date) || (b.prio || 0) - (a.prio || 0));
   h += '<h2>今天要做 <small>' + (due.length ? due.length + ' 项' : '') + '</small></h2>' + (due.length ? due.map(x => taskRow(x, true)).join('') : '<div class="empty" style="padding:14px">今天没有安排，去「计划」里排一点，或者直接开始计时。</div>');
   h += '<h2>七个模块 <small><a href="#set">管理</a></small></h2><div class="mods">' + visMods().map(m => {
@@ -397,8 +459,10 @@ function viewModule(id, tab) {
     '<div class="gl">' + (m.goal ? esc(m.goal) : '还没写目标，去「目标」里写一句吧。') + '</div>' +
     (e ? '<div class="exam">' + esc(e.name) + ' · ' + md(m.examDate) + ' · ' + (e.n === 0 ? '就是今天' : '还有 ' + e.n + ' 天') + '</div>' : '') +
     '<div class="mstats"><div><b>' + fmtH(sumMins(ls)) + '</b><span>累计</span></div><div><b>' + fmtMins(sumMins(weekLogs(id))) + '</b><span>本周</span></div><div><b>' + ls.length + '</b><span>篇总结</span></div><div><b>' + dn + '/' + ts.length + '</b><span>计划完成</span></div></div></div>';
-  h += '<div class="tabs" style="--c:' + m.color + '">' + [['plan','计划'],['logs','总结'],['goal','目标']].map(([k, n]) => '<a href="#m/' + id + '/' + k + '" class="' + (tab === k ? 'on' : '') + '">' + n + '</a>').join('') + '</div>';
-  if (tab === 'logs') {
+  h += '<div class="tabs" style="--c:' + m.color + '">' + [['plan','计划'],['logs','总结'],['goal','目标']].concat(id === 'eng' ? [['sprint','六级冲刺']] : []).map(([k, n]) => '<a href="#m/' + id + '/' + k + '" class="' + (tab === k ? 'on' : '') + '">' + n + '</a>').join('') + '</div>';
+  if (tab === 'sprint' && id === 'eng') {
+    h += viewSprint();
+  } else if (tab === 'logs') {
     h += '<div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="newLog">+ 写总结</button><button class="btn" data-act="timerStart" data-mid="' + id + '">开始计时</button><span class="sp"></span>' + (ls.length ? '<button class="btn sm" data-act="exportMd" data-mid="' + id + '">导出笔记</button>' : '') + '</div>';
     h += ls.length ? sortLogs(ls).map(l => logCard(l, false)).join('') : '<div class="empty">还没有总结。学完一段就写几句：今天学了什么、关键点、哪里还不懂。</div>';
   } else if (tab === 'goal') {
@@ -630,6 +694,16 @@ const A = {
     save(); location.hash = 'm/' + id + '/goal';
   },
   timerPick: () => timerPick(),
+  newSp: () => spForm(null),
+  editSp: d => spForm(d.id),
+  saveSp: d => {
+    const o = {kind: $('#sp_kind').value, date: $('#sp_date').value || today(), mins: Math.max(0, Number($('#sp_mins').value) || 0), note: $('#sp_note').value.trim()};
+    if (d.id) Object.assign(S.sprint.practice.find(p => p.id === d.id), o);
+    else S.sprint.practice.push(Object.assign({id: uid(), created: Date.now()}, o));
+    save(); closeDlg(); render(); toast('练习已记下');
+  },
+  delSp: d => { if (!confirm('删除这条练习记录？')) return; S.sprint.practice = S.sprint.practice.filter(p => p.id !== d.id); save(); closeDlg(); render(); },
+  admitToggle: () => { S.sprint.admitDone = !S.sprint.admitDone; save(); render(); },
   timerStart: d => { if (S.timer) { toast('已经在计时了'); closeDlg(); return; } S.timer = {mid: d.mid, start: Date.now(), end: null}; save(); closeDlg(); render(); window.scrollTo(0, 0); toast('开始计时，加油'); },
   stopTimer: () => { S.timer.end = Date.now(); save(); render(); A.recordTimer(); },
   recordTimer: () => { const mins = Math.max(1, Math.round((S.timer.end - S.timer.start) / 60000)); logForm(null, {mid: S.timer.mid, mins, fromTimer: true}); },
@@ -688,7 +762,7 @@ function render() {
   const now = new Date();
   $('#hdate').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WD[now.getDay()];
   let h;
-  if (v === 'm' && mod(a)) h = viewModule(a, ['plan','logs','goal'].includes(b) ? b : 'plan');
+  if (v === 'm' && mod(a)) h = viewModule(a, ['plan','logs','goal','sprint'].includes(b) ? b : 'plan');
   else if (v === 'plan') h = viewPlan(a);
   else if (v === 'logs') h = viewLogs(a);
   else if (v === 'stats') h = viewStats();
